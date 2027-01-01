@@ -3,7 +3,7 @@
 > Turns PDFs and photos of invoices into clean rows.
 
 Give it invoices. It reads supplier, date, tax and total through
-[AnyRouter](https://anyrouter.dev), adds one CSV row for each, and tells you when
+[AnyRouter](https://anyrouter.dev/?utm_source=github&utm_medium=readme&utm_campaign=anyrouter-invoice-reader), adds one CSV row for each, and tells you when
 the numbers do not add up.
 
 ```
