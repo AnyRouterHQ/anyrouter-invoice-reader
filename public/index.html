@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Invoice reader</title><link rel="stylesheet" href="/page.css"></head>
+<body><main>
+  <h1>Invoice reader</h1>
+  <p class="note">Turns PDFs and photos of invoices into clean rows.</p>
+  <form><input type="file" accept=".pdf,.png,.jpg,.jpeg,.webp" multiple required aria-label="Invoices"><button>Read</button><a href="/invoices.csv">Download CSV</a></form>
+  <p id="status" aria-live="polite"></p>
+  <table id="table"></table>
+</main>
+<script>
+  const $ = (id) => document.getElementById(id)
+  const columns = ["file", "supplier", "invoice_number", "date", "currency", "subtotal", "tax", "total", "check"]
+  const row = (cells, tag) => {
+    const tr = document.createElement("tr")
+    tr.append(...cells.map((cell) => Object.assign(document.createElement(tag), { textContent: cell === null ? "" : String(cell) })))
+    return tr
+  }
+  $("table").append(row(columns, "th"))
+  document.querySelector("form").addEventListener("submit", async (event) => {
+    event.preventDefault()
+    for (const file of event.target.querySelector("input").files) {
+      $("status").textContent = `Reading ${file.name}...`
+      const response = await fetch(`/read?name=${encodeURIComponent(file.name)}`, { method: "POST", headers: { "content-type": "application/octet-stream" }, body: file })
+      const data = await response.json()
+      $("table").append(data.error ? row([file.name, data.error], "td") : row(columns.map((c) => data[c]), "td"))
+      $("status").textContent = data.error ? `${file.name} was not added.` : `1 row added.${data.check === "ok" ? "" : ` Please check: ${data.check}.`}`
+    }
+  })
+</script>
+</body></html>
